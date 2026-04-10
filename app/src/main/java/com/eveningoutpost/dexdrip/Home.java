@@ -2016,6 +2016,28 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
         public InterceptingGestureHandler(Home context, GestureDetector originalDetector) {
             super(context, new GestureDetector.SimpleOnGestureListener() {
+                @Override
+                public boolean onDown(MotionEvent e) {
+                    return true; // must return true for onLongPress to fire
+                }
+
+                @Override
+                public void onLongPress(MotionEvent e) {
+                    // Convert screen X to timestamp and open event log dialog
+                    try {
+                        final android.graphics.PointF dataPoint = new android.graphics.PointF();
+                        if (context.chart != null && context.chart.getChartComputator().rawPixelsToDataPoint(e.getX(), e.getY(), dataPoint)) {
+                            final long timestamp = (long) (dataPoint.x * BgGraphBuilder.FUZZER);
+                            final long now = System.currentTimeMillis();
+                            // Only allow events in the past and not too far back (30 days)
+                            if (timestamp > 0 && timestamp <= now && timestamp > now - 30L * 24 * 3600 * 1000) {
+                                context.runOnUiThread(() -> context.showEventLogDialog(timestamp, null));
+                            }
+                        }
+                    } catch (Exception ex) {
+                        UserError.Log.e("LongPress", "Error converting long press to event: " + ex);
+                    }
+                }
             });
             this.originalDetector = originalDetector;
             this.context = context;
@@ -2023,6 +2045,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
         @Override
         public boolean onTouchEvent(MotionEvent ev) {
+            // Pass to our listener first for long press detection
+            super.onTouchEvent(ev);
             if (ev.getAction() == MotionEvent.ACTION_MOVE) {
                 if (JoH.quietratelimit("viewport-intercept",5)) {
                     UserError.Log.d("VIEWPORT", "Intercept gesture move event " + ev);

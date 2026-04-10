@@ -1802,7 +1802,7 @@ public class BgGraphBuilder {
                             final float yOffset = (stackIndex == 0) ? 0 : ((stackIndex % 2 == 1) ? 1 : -1) * ((stackIndex + 1) / 2) * yStackStep;
                             final float eventY = eventYMid + yOffset;
                             final PointValueExtended pv = new PointValueExtended((double) event.timestamp / FUZZER, eventY);
-                            BitmapLoader.loadAndSetKey(pv, com.eveningoutpost.dexdrip.models.UserEvent.eventTypeIcon(event.eventType), 0);
+                            BitmapLoader.loadAndSetKey(pv, com.eveningoutpost.dexdrip.models.UserEvent.eventTypeIcon(event.eventType, event.details), 0);
                             pv.setBitmapTint(com.eveningoutpost.dexdrip.models.UserEvent.eventTypeColor(event.eventType));
                             pv.setBitmapScale(1f);
                             pv.note = event.getSummary();

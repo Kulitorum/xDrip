@@ -132,11 +132,27 @@ public class UserEvent extends Model {
     }
 
     public static int eventTypeIcon(int type) {
+        return eventTypeIcon(type, null);
+    }
+
+    public static int eventTypeIcon(int type, String details) {
         switch (type) {
             case TYPE_FOOD:       return R.drawable.ic_event_food;
             case TYPE_EXERCISE:   return R.drawable.ic_event_exercise;
             case TYPE_STRESS:     return R.drawable.ic_event_stress;
-            case TYPE_SLEEP:      return R.drawable.ic_event_sleep;
+            case TYPE_SLEEP:
+                if (details != null) {
+                    try {
+                        final JSONObject json = new JSONObject(details);
+                        final String sleepEvent = json.optString("sleepEvent", "");
+                        if (sleepEvent.equals(xdrip.getAppContext().getString(R.string.sleep_event_wakeup))) {
+                            return R.drawable.ic_event_sleep_end;
+                        }
+                    } catch (JSONException e) {
+                        // fall through
+                    }
+                }
+                return R.drawable.ic_event_sleep_start;
             case TYPE_ILLNESS:    return R.drawable.ic_event_illness;
             case TYPE_ALCOHOL:    return R.drawable.ic_event_alcohol;
             case TYPE_MEDICATION: return R.drawable.ic_event_medication;
