@@ -45,21 +45,59 @@ jobs:
           cp app/build/outputs/apk/prod/debug/app-prod-debug.apk \
              app/build/outputs/apk/prod/debug/xDrip-Kulitorum-${{ steps.version.outputs.tag }}.apk
 
+      - name: Generate release notes
+        id: notes
+        run: |
+          cat > release_notes.md << 'NOTES'
+          ## What's in this build
+
+          This is a custom build of [xDrip+](https://github.com/NightscoutFoundation/xDrip) with additional features for tracking daily activities that influence blood glucose.
+
+          ### Event Log
+          Track what you do throughout the day and see how it affects your glucose. A new button on the home screen (calendar icon) opens an event picker with 10 event types:
+
+          - **Food / Meal** — log what you ate, with meal size (small/medium/large) and type (fast carbs, mixed, low carb, high fat)
+          - **Exercise** — cardio, strength, or mixed, with intensity level
+          - **Sleep** — went to bed / woke up, with sleep quality
+          - **Stress, Illness, Alcohol, Medication, Caffeine, Hydration, Other**
+
+          Each event appears as a **color-coded icon on the glucose graph**, tappable to view details or edit. Events are also listed in a side panel when exporting to PDF.
+
+          **Long-press anywhere on the graph** to add an event at that specific time — no need to remember to log in the moment.
+
+          ### PDF Export
+          Generate a **printable glucose report** to share with your doctor or health professional. Access it from the menu under Import/Export.
+
+          - Landscape A4 pages with glucose curve, events, treatments, and statistics
+          - **Configurable**: pick date range, number of pages, and what to include
+          - **Time-sliced pages**: spread a week across 7 pages for daily detail, or compress to 1 page for an overview
+          - **Smart peak labels**: significant highs and lows are annotated on the curve with their values, placed to avoid overlapping the line
+          - **Statistics per page**: average glucose, time in range, lows, highs, min, max, standard deviation
+          - Vector graphics — crisp at any zoom or print resolution
+          - Share directly from the app via Android's share menu
+
+          ### Sleep Icons
+          - Bedtime events show a **crescent moon** with an arrow
+          - Wake-up events show a **sun** with rays
+          - Easy to distinguish at a glance on the graph
+
+          ---
+
+          ### Installation
+          1. Download the `.apk` file below
+          2. Transfer to your Android phone (or download directly on the phone)
+          3. Open the APK and allow installation from unknown sources if prompted
+          4. If upgrading from stock xDrip+, your data and settings are preserved
+
+          > **Note**: This build is based on the latest upstream xDrip+ with these features added on top. It is not an official NightscoutFoundation release.
+          NOTES
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.name }}
-          body: |
-            Automated build from master branch.
-
-            **Features included:**
-            - Event Log (food, exercise, stress, sleep, etc.)
-            - PDF Export (glucose reports for health professionals)
-            - Long-press graph to add events at any time
-            - Sleep start/end icons (moon/sun)
-
-            Based on [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) with additions by Kulitorum.
+          body_path: release_notes.md
           files: |
             app/build/outputs/apk/prod/debug/xDrip-Kulitorum-${{ steps.version.outputs.tag }}.apk
           draft: false
